@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corey Wan - Terminal Portfolio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #000;
+      color: #22c55e;
+      font-family: 'Courier New', monospace;
+      overflow-x: hidden;
+    }
+
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.1;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(34, 197, 94, 0.1) 2px,
+        rgba(34, 197, 94, 0.1) 4px
+      );
+      z-index: 1;
+    }
+
+    .container {
+      min-height: 100vh;
+      background-color: #000;
+      color: #22c55e;
+      font-family: 'Courier New', monospace;
+      padding: 1rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 2rem;
+      }
+    }
+
+    .max-w-4xl {
+      max-width: 56rem;
+      margin: 0 auto;
+    }
+
+    .terminal-window {
+      border: 2px solid #22c55e;
+      border-radius: 0.5rem;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .terminal-header {
+      background-color: #14532d;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid #22c55e;
+    }
+
+    .terminal-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .button-red {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background-color: #ef4444;
+    }
+
+    .button-yellow {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background-color: #eab308;
+    }
+
+    .button-green {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background-color: #22c55e;
+    }
+
+    .terminal-title {
+      color: #86efac;
+      font-size: 0.875rem;
+      margin-left: 1rem;
+    }
+
+    .terminal-content {
+      background-color: #000;
+      padding: 1.5rem 2rem;
+      min-height: 600px;
+      position: relative;
+    }
+
+    .navigation {
+      margin-bottom: 2rem;
+    }
+
+    .nav-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .nav-commands {
+      margin-bottom: 1rem;
+      color: #9ca3af;
+      font-size: 0.875rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .nav-buttons {
+        gap: 1rem;
+      }
+    }
+
+    .nav-btn {
+      padding: 0.25rem 0.75rem;
+      border: 1px solid #22c55e;
+      border-radius: 0.25rem;
+      background-color: transparent;
+      color: #22c55e;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      transition: all 0.2s;
+      font-size: 0.875rem;
+    }
+
+    .nav-btn:hover {
+      background-color: #22c55e;
+      color: #000;
+    }
+
+    .nav-btn.active {
+      background-color: #22c55e;
+      color: #000;
+    }
+
+    .nav-prompt {
+      color: #16a34a;
+      margin-top: 1rem;
+    }
+
+    .nav-prompt span {
+      color: #9ca3af;
+    }
+
+    .nav-divider {
+      border-top: 1px solid #22c55e;
+      margin: 1rem 0;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .page-info {
+      margin-bottom: 1.5rem;
+    }
+
+    .info-label {
+      color: #16a34a;
+    }
+
+    .info-text {
+      color: #22c55e;
+    }
+
+    .section-title {
+      color: #86efac;
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .border-left {
+      border-left: 2px solid #22c55e;
+      padding-left: 1rem;
+      margin: 1rem 0;
+    }
+
+    .project-card {
+      border: 1px solid #22c55e;
+      border-radius: 0.25rem;
+      padding: 1rem;
+      background-color: rgba(0, 0, 0, 0.5);
+      margin-bottom: 1.5rem;
+    }
+
+    .project-title {
+      color: #86efac;
+      font-size: 1.125rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .project-desc {
+      color: #22c55e;
+      margin-bottom: 0.75rem;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tech-tag {
+      padding: 0.25rem 0.5rem;
+      background-color: #14532d;
+      color: #86efac;
+      font-size: 0.75rem;
+      border: 1px solid #22c55e;
+      border-radius: 0.25rem;
+    }
+
+    .status {
+      font-size: 0.875rem;
+    }
+
+    .status-completed {
+      color: #22c55e;
+    }
+
+    .status-in-progress {
+      color: #eab308;
+    }
+
+    .status-planned {
+      color: #3b82f6;
+    }
+
+    .skill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .skill-item {
+      padding: 0.25rem 0.5rem;
+      background-color: #14532d;
+      color: #22c55e;
+      font-size: 0.75rem;
+      border: 1px solid #22c55e;
+      border-radius: 0.25rem;
+    }
+
+    .bullet-list {
+      list-style-position: inside;
+      color: #22c55e;
+      margin-top: 0.5rem;
+    }
+
+    .bullet-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      color: #86efac;
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      background-color: #000;
+      border: 1px solid #22c55e;
+      color: #22c55e;
+      padding: 0.5rem;
+      border-radius: 0.25rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.875rem;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 150px;
+    }
+
+    .form-button {
+      background-color: #22c55e;
+      color: #000;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-button:hover {
+      background-color: #16a34a;
+    }
+
+    .success-message {
+      border: 1px solid #22c55e;
+      border-radius: 0.25rem;
+      padding: 1.5rem;
+      background-color: rgba(20, 83, 45, 0.3);
+    }
+
+    .success-title {
+      color: #22c55e;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-text {
+      color: #86efac;
+      font-size: 0.875rem;
+    }
+
+    .end-message {
+      margin-top: 2rem;
+      color: #16a34a;
+    }
+
+    .end-message span {
+      color: #9ca3af;
+    }
+
+    .contact-email {
+      border-left: 2px solid #22c55e;
+      padding-left: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-desc {
+      color: #22c55e;
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-email-text {
+      color: #86efac;
+      font-size: 1.125rem;
+    }
+
+    @media (max-width: 768px) {
+      .terminal-content {
+        padding: 1rem;
+      }
+
+      .nav-btn {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+
+  <div class="container">
+    <div class="max-w-4xl">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="terminal-buttons">
+            <div class="button-red"></div>
+            <div class="button-yellow"></div>
+            <div class="button-green"></div>
+          </div>
+          <div class="terminal-title">corey@terminal:~$</div>
+        </div>
+
+        <div class="terminal-content">
+          <div class="navigation">
+            <div class="nav-title">
+              <span>📱</span>
+              <span style="color: #86efac; font-size: 1.125rem;">Corey's Terminal v1.0</span>
+            </div>
+
+            <div class="nav-commands">
+              <span style="color: #16a34a;">$ </span>
+              <span>Available commands:</span>
+            </div>
+
+            <div class="nav-buttons">
+              <button class="nav-btn active" onclick="showPage('about')">about.txt</button>
+              <button class="nav-btn" onclick="showPage('projects')">projects.log</button>
+              <button class="nav-btn" onclick="showPage('resume')">resume.doc</button>
+              <button class="nav-btn" onclick="showPage('contact')">contact.sh</button>
+            </div>
+
+            <div class="nav-prompt">
+              <span style="color: #16a34a;">$ </span>
+              <span id="command-display">cat about.txt</span>
+              <span style="animation: blink 1s infinite;">_</span>
+            </div>
+
+            <div class="nav-divider"></div>
+          </div>
+
+          <!-- About Page -->
+          <div id="about" class="page active">
+            <div class="page-info">
+              <span style="color: #16a34a;">[INFO]</span>
+              <span style="color: #22c55e;"> Loading about.txt...</span>
+            </div>
+
+            <div class="page-section">
+              <div class="border-left">
+                <div style="color: #86efac; font-size: 1.25rem; margin-bottom: 0.25rem;">Name:</div>
+                <div style="color: #22c55e;">Corey Wan</div>
+              </div>
+            </div>
+
+            <div class="page-section">
+              <div class="border-left">
+                <div style="color: #86efac; font-size: 1.25rem; margin-bottom: 0.25rem;">Email:</div>
+                <div style="color: #22c55e;">wan8942@mydusd.org</div>
+              </div>
+            </div>
+
+            <div class="page-section">
+              <div class="border-left">
+                <div style="color: #86efac; font-size: 1.25rem; margin-bottom: 0.5rem;">About Me:</div>
+                <div style="color: #22c55e; line-height: 1.6; margin-bottom: 1rem;">
+                  My plan for my career in the future is to somehow be involved with computers. I just have always been interested in computers, and I like learning about them and seeing ways that they can be used to solve problems. To help me achieve my goal, I will be taking the STEM-centered set of courses and all the math courses offered as advanced placement classes.
+                </div>
+                <div style="color: #22c55e; line-height: 1.6; margin-bottom: 1rem;">
+                  At my high school, I've been learning skills that relate to this career. Taking advanced classes has helped me learn how to handle harder assignments, and stay organized. I've also learned a lot from working on group projects, especially when it comes to sharing ideas. These experiences have helped me grow both academically and as a person.
+                </div>
+                <div style="color: #22c55e; line-height: 1.6;">
+                  From these experiences, I've learned that I can get through hard assignments and stay patient when figuring things out. I've also learned that I like working with other people, whether it's helping someone understand something or working together on a group project. These experiences have made me interested in a job related to computers, where I can keep learning and getting better at my skills. Thanks for taking the time to read my introduction.
+                </div>
+              </div>
+            </div>
+
+            <div class="end-message">
+              <span style="color: #16a34a;">$ </span>
+              <span>[End of file]</span>
+            </div>
+          </div>
+
+          <!-- Projects Page -->
+          <div id="projects" class="page">
+            <div class="page-info">
+              <span style="color: #16a34a;">[INFO]</span>
+              <span style="color: #22c55e;"> Listing projects directory...</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0; color: #86efac;">
+              <span>📁</span>
+              <span>~/projects/</span>
+            </div>
+
+            <div id="projects-list"></div>
+
+            <div class="end-message">
+              <span style="color: #16a34a;">$ </span>
+              <span id="project-count">Total: 3 projects</span>
+            </div>
+          </div>
+
+          <!-- Resume Page -->
+          <div id="resume" class="page">
+            <div class="page-info">
+              <span style="color: #16a34a;">[INFO]</span>
+              <span style="color: #22c55e;"> Opening resume.doc...</span>
+            </div>
+
+            <div style="border-bottom: 2px solid #22c55e; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+              <div style="color: #86efac; font-size: 1.5rem; margin-bottom: 0.5rem;">Corey Wan</div>
+              <div style="color: #22c55e;">wan8942@mydusd.org</div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+              <div class="section-title">
+                <span>🎓</span>
+                <span>Education</span>
+              </div>
+              <div class="border-left">
+                <div style="color: #22c55e; font-weight: bold;">Dublin Unified School District</div>
+                <div style="color: #86efac; margin-bottom: 0.5rem;">High School Student</div>
+                <div style="color: #22c55e; font-size: 0.875rem;">Relevant Coursework:</div>
+                <ul class="bullet-list">
+                  <li>Advanced Placement Math Courses</li>
+                  <li>STEM-Centered Course Track</li>
+                  <li>Computer Science Fundamentals</li>
+                </ul>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+              <div class="section-title">
+                <span>🔧</span>
+                <span>Skills</span>
+              </div>
+              <div class="border-left">
+                <div>
+                  <div style="color: #86efac; font-weight: bold; margin-bottom: 0.5rem;">Technical Skills:</div>
+                  <div class="skill-list">
+                    <div class="skill-item">Problem Solving</div>
+                    <div class="skill-item">Computer Literacy</div>
+                    <div class="skill-item">Basic Programming</div>
+                    <div class="skill-item">Web Development</div>
+                  </div>
+                </div>
+                <div style="margin-top: 1rem;">
+                  <div style="color: #86efac; font-weight: bold; margin-bottom: 0.5rem;">Soft Skills:</div>
+                  <div class="skill-list">
+                    <div class="skill-item">Team Collaboration</div>
+                    <div class="skill-item">Time Management</div>
+                    <div class="skill-item">Organization</div>
+                    <div class="skill-item">Communication</div>
+                    <div class="skill-item">Patience & Persistence</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-title">
+                <span>❤️</span>
+                <span>Interests</span>
+              </div>
+              <div class="border-left">
+                <ul class="bullet-list">
+                  <li>Computer Technology</li>
+                  <li>Problem Solving with Code</li>
+                  <li>Learning New Tech Skills</li>
+                  <li>Collaborative Projects</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="end-message">
+              <span style="color: #16a34a;">$ </span>
+              <span>[End of document]</span>
+            </div>
+          </div>
+
+          <!-- Contact Page -->
+          <div id="contact" class="page">
+            <div class="page-info">
+              <span style="color: #16a34a;">[INFO]</span>
+              <span style="color: #22c55e;"> Executing contact.sh...</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: #86efac; font-size: 1.25rem;">
+              <span>✉️</span>
+              <span>Contact Me</span>
+            </div>
+
+            <div class="contact-email">
+              <div class="contact-desc">Feel free to reach out! You can contact me at:</div>
+              <div class="contact-email-text">wan8942@mydusd.org</div>
+            </div>
+
+            <form id="contact-form" onsubmit="handleSubmit(event)">
+              <div class="form-group">
+                <label class="form-label">
+                  <span style="color: #16a34a;">$ </span>Enter your name:
+                </label>
+                <input type="text" class="form-input" id="form-name" required placeholder="John Doe">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span style="color: #16a34a;">$ </span>Enter your email:
+                </label>
+                <input type="email" class="form-input" id="form-email" required placeholder="johndoe@example.com">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span style="color: #16a34a;">$ </span>Enter your message:
+                </label>
+                <textarea class="form-textarea" id="form-message" required placeholder="Your message here..."></textarea>
+              </div>
+
+              <button type="submit" class="form-button">
+                <span>📤</span>
+                <span>Send Message</span>
+              </button>
+            </form>
+
+            <div id="success-message" style="display: none; margin-top: 1.5rem;">
+              <div class="success-message">
+                <div class="success-title">
+                  <span style="color: #16a34a;">[SUCCESS]</span> Message sent successfully!
+                </div>
+                <div class="success-text">
+                  Thank you for reaching out. I'll get back to you soon!
+                </div>
+              </div>
+            </div>
+
+            <div class="end-message">
+              <span style="color: #16a34a;">$ </span>
+              <span>[Process ready]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+  </style>
+
+  <script>
+    // Projects data
+    const projects = [
+      {
+        id: 1,
+        title: "Earthquake Searcher/Game",
+        description: "A Website that consists of a web rpg for earthquake safety as well as an earthquake locator\nVideo  ( not edited ): https://bit.ly/4k0E3yt",
+        tech: ["Python", "HTML", "API's"],
+        status: "Completed"
+      },
+      {
+        id: 2,
+        title: "Interview",
+        description: "An application that do an interview example, as well as export the results that save even when the app is closed. Video: https://tinyurl.com/InterviewVidCSE ",
+        tech: ["MIT App Inventor", "List Viewer", ":)"],
+        status: "Completed"
+      },
+      {
+        id: 3,
+        title: "Pizza by the slice",
+        description: "A handy application that can calculate the price of the pizza and the amount of pizza's depending on the # of slices Video: https://tinyurl.com/PizzaByTheSliceCSE",
+        tech: ["React", "JavaScript"],
+        status: "Completed"
+      }
+    ];
+
+    // Render projects
+    function renderProjects() {
+      const projectsList = document.getElementById('projects-list');
+      projectsList.innerHTML = projects.map(project => `
+        <div class="project-card">
+          <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
+            <span style="margin-top: 0.25rem;">📄</span>
+            <div style="flex: 1;">
+              <div class="project-title">${project.title}</div>
+              <div class="project-desc">${project.description}</div>
+              <div class="tech-tags">
+                ${project.tech.map(t => `<div class="tech-tag">${t}</div>`).join('')}
+              </div>
+              <div class="status">
+                <span style="color: #9ca3af;">Status: </span>
+                <span class="status-${project.status.toLowerCase().replace(' ', '-')}">${project.status}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Page navigation
+    function showPage(page) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+      // Show selected page
+      document.getElementById(page).classList.add('active');
+
+      // Update nav buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Update command display
+      const commands = {
+        'about': 'cat about.txt',
+        'projects': 'ls projects/',
+        'resume': 'cat resume.doc',
+        'contact': './contact.sh'
+      };
+      document.getElementById('command-display').textContent = commands[page];
+    }
+
+    // Form submission
+    function handleSubmit(event) {
+      event.preventDefault();
+
+      const form = document.getElementById('contact-form');
+      const successMessage = document.getElementById('success-message');
+
+      // Hide form and show success message
+      form.style.display = 'none';
+      successMessage.style.display = 'block';
+
+      // Reset after 3 seconds
+      setTimeout(() => {
+        form.reset();
+        form.style.display = 'block';
+        successMessage.style.display = 'none';
+      }, 3000);
+    }
+
+    // Initialize
+    renderProjects();
+  </script>
+</body>
+</html>
